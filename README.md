@@ -8,23 +8,23 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 **The question this answers:**
-> *When and where is Melbourne's CBD busiest on foot — and how does the rhythm differ between weekdays and weekends?*
+> *When and where is Melbourne's CBD busiest on foot, and how does the rhythm differ between weekdays and weekends?*
 
 ---
 
 ## What this demonstrates
 
-- **A real ETL pipeline, not a script dump** — four cleanly separated stages (`ingest → transform → load → analyze`) with a single reproducible entry point (`make pipeline`).
+- **A real ETL pipeline, not a script dump**: four cleanly separated stages (`ingest → transform → load → analyze`) with a single reproducible entry point (`make pipeline`).
 - **The cleaning/aggregation logic is the tested core.** Pure, side-effect-free functions in `transform.py` with **43 passing tests** that assert the data-quality contract exactly (nulls, negatives, duplicates, type coercion, feature derivation, aggregation correctness).
-- **A hand-rolled data-quality gate** (`validate.py`) that fails the pipeline fast if an invariant is violated — the kind of guardrail that keeps a dataset trustworthy in production.
-- **Runs fully offline.** A clearly-labelled synthetic sample (in the dataset's *true* schema) is committed, so `git clone && make pipeline` just works — no keys, no network. A live Socrata fetch is available behind a flag.
-- **Idiomatic, strictly-typed Python** — `from __future__ import annotations`, typed signatures, docstrings, `ruff`-clean, `src/` layout, `pyproject.toml`, a Makefile and CI on Python 3.11 + 3.12.
+- **A hand-rolled data-quality gate** (`validate.py`) that fails the pipeline fast if an invariant is violated, the kind of guardrail that keeps a dataset trustworthy in production.
+- **Runs fully offline.** A clearly-labelled synthetic sample (in the dataset's *true* schema) is committed, so `git clone && make pipeline` just works with no keys and no network. A live Socrata fetch is available behind a flag.
+- **Idiomatic, strictly-typed Python**: `from __future__ import annotations`, typed signatures, docstrings, `ruff`-clean, `src/` layout, `pyproject.toml`, a Makefile and CI on Python 3.11 + 3.12.
 
 ---
 
 ## The dataset
 
-[**City of Melbourne — Pedestrian Counting System**](https://data.melbourne.vic.gov.au/explore/dataset/pedestrian-counting-system-monthly-counts-per-hour/) (Socrata resource `b2ak-trbp`). A network of automated sensors across the CBD records an **hourly pedestrian count** at each location. It is auth-free public data and one of Melbourne's most-loved open datasets.
+[**City of Melbourne: Pedestrian Counting System**](https://data.melbourne.vic.gov.au/explore/dataset/pedestrian-counting-system-monthly-counts-per-hour/) (Socrata resource `b2ak-trbp`). A network of automated sensors across the CBD records an **hourly pedestrian count** at each location. It is auth-free public data and one of Melbourne's most-loved open datasets.
 
 | Column | Meaning |
 | --- | --- |
@@ -68,19 +68,19 @@ Each stage is an importable, independently-testable module; `pipeline.py` wires 
 
 ![Foot-traffic by hour of day](reports/hourly_profile.png)
 
-Weekdays show the classic **commuter double-peak** — a morning spike at **08:00** (~977/hr) and a larger evening surge at **17:00** (~1,321/hr). Weekends collapse that into a single, later **early-afternoon hump** peaking at **13:00** (~1,151/hr). At 03:00 the city is ~130× quieter than its weekday evening peak.
+Weekdays show the classic **commuter double-peak**: a morning spike at **08:00** (~977/hr) and a larger evening surge at **17:00** (~1,321/hr). Weekends collapse that into a single, later **early-afternoon hump** peaking at **13:00** (~1,151/hr). At 03:00 the city is ~130× quieter than its weekday evening peak.
 
 ### 2. Foot-traffic is concentrated at transport hubs
 
 ![Top 10 busiest sensors](reports/top_sensors.png)
 
-Volume is dominated by the major interchanges and the Bourke Street retail core — **Flinders Street Station Underpass** tops the list (~1.33M total), followed by **Melbourne Central** and **Town Hall (West)**.
+Volume is dominated by the major interchanges and the Bourke Street retail core. **Flinders Street Station Underpass** tops the list (~1.33M total), followed by **Melbourne Central** and **Town Hall (West)**.
 
 ### 3. The day-of-week × hour fingerprint
 
 ![Weekday × hour heatmap](reports/weekday_hour_heatmap.png)
 
-The heatmap makes the structure obvious: bright weekday commuting corridors (brightest **Friday at 17:00**) that dissolve into the broad, later weekend afternoons. Weekday *mornings* carry ~75% more foot-traffic than weekend mornings (695 vs 397/hr avg), while afternoons are near-identical — the commuter signal is almost entirely a morning-and-evening, Monday-to-Friday phenomenon.
+The heatmap makes the structure obvious: bright weekday commuting corridors (brightest **Friday at 17:00**) that dissolve into the broad, later weekend afternoons. Weekday *mornings* carry ~75% more foot-traffic than weekend mornings (695 vs 397/hr avg), while afternoons are near-identical; the commuter signal is almost entirely a morning-and-evening, Monday-to-Friday phenomenon.
 
 ---
 
@@ -89,10 +89,10 @@ The heatmap makes the structure obvious: bright weekday commuting corridors (bri
 | Decision | Why |
 | --- | --- |
 | **pandas for transforms** | Mature, expressive, and the lingua franca of data work; the cleaning logic reads like the spec it implements. |
-| **DuckDB as the load target** | An embedded, zero-config analytical engine — columnar SQL over the cleaned data with *no server to run*. It also exports the clean fact table to Parquet natively (no `pyarrow` dependency). |
+| **DuckDB as the load target** | An embedded, zero-config analytical engine: columnar SQL over the cleaned data with *no server to run*. It also exports the clean fact table to Parquet natively (no `pyarrow` dependency). |
 | **Synthetic-but-realistic sample, committed** | The repo must tell its story offline and in CI with no keys or network. The generator is seeded, so runs are byte-for-byte reproducible. |
 | **Validation returns a report *and* can raise** | Callers can log every check; `raise_for_status()` turns hard failures into a non-zero exit so a bad dataset never flows downstream silently. |
-| **Object-oriented Matplotlib (`Figure`/`FigureCanvasAgg`)** | Renders headlessly in CI without mutating any global backend — so importing the package never breaks a notebook's inline plotting. |
+| **Object-oriented Matplotlib (`Figure`/`FigureCanvasAgg`)** | Renders headlessly in CI without mutating any global backend, so importing the package never breaks a notebook's inline plotting. |
 | **Pure transform functions, no I/O** | The core is trivial to unit-test; aggregations are cross-checked against independent `groupby` computations in the tests. |
 
 ---
@@ -161,11 +161,11 @@ make test          # or: pytest
 
 The suite (43 tests, fully offline) covers:
 
-- **Cleaning contract** — nulls / negatives / duplicates are dropped, timestamps parsed, sensor names trimmed, types coerced, `is_weekend`/`daypart` derived, and `clean()` proven *pure* (input frame untouched).
-- **Aggregations** — shapes, ordering, and values **cross-checked against independent `groupby` computations**; totals reconcile to the source sum.
-- **Data-quality validation** — passes on clean data; each invariant (negatives, duplicates, out-of-range hours, row-count floor, missing columns) is asserted to fail when violated.
-- **Load** — DuckDB tables/views are created, row counts round-trip, and aggregate totals reconcile.
-- **End-to-end** — the whole pipeline runs into a temp dir and produces all artefacts, deterministically.
+- **Cleaning contract**: nulls / negatives / duplicates are dropped, timestamps parsed, sensor names trimmed, types coerced, `is_weekend`/`daypart` derived, and `clean()` proven *pure* (input frame untouched).
+- **Aggregations**: shapes, ordering, and values **cross-checked against independent `groupby` computations**; totals reconcile to the source sum.
+- **Data-quality validation**: passes on clean data; each invariant (negatives, duplicates, out-of-range hours, row-count floor, missing columns) is asserted to fail when violated.
+- **Load**: DuckDB tables/views are created, row counts round-trip, and aggregate totals reconcile.
+- **End-to-end**: the whole pipeline runs into a temp dir and produces all artefacts, deterministically.
 
 `ruff check .` is clean and enforced in CI.
 
@@ -173,13 +173,13 @@ The suite (43 tests, fully offline) covers:
 
 ## Reproducing the analysis
 
-Everything is deterministic (seeded RNG), so a fresh `make pipeline` reproduces the committed charts exactly. To explore interactively, open `notebooks/analysis.ipynb` (already executed with embedded outputs) — it reuses the *same* package functions, so the notebook and the pipeline can never drift apart.
+Everything is deterministic (seeded RNG), so a fresh `make pipeline` reproduces the committed charts exactly. To explore interactively, open `notebooks/analysis.ipynb` (already executed with embedded outputs); it reuses the *same* package functions, so the notebook and the pipeline can never drift apart.
 
 ---
 
 ## Why I built this
 
-I wanted a compact, honest showcase of the **data-operations** discipline I practised at **Clutterbot**, where I worked on real-world ML dataset workflows on AWS: collecting raw data, cleaning and validating it, loading it somewhere queryable, and turning it into something a human can act on — all *reproducibly* and with the cleaning logic under test so the dataset stays trustworthy as it grows.
+I wanted a compact, honest showcase of the **data-operations** discipline I practised at **Clutterbot**, where I worked on real-world ML dataset workflows on AWS: collecting raw data, cleaning and validating it, loading it somewhere queryable, and turning it into something a human can act on, all *reproducibly* and with the cleaning logic under test so the dataset stays trustworthy as it grows.
 
 This project distils that pattern down to its essence on a public, genuinely interesting Melbourne dataset: **ingest → transform → validate → load → analyse**, reproducible end-to-end, with the core logic covered by tests.
 
@@ -189,4 +189,4 @@ This project distils that pattern down to its essence on a public, genuinely int
 
 ## License
 
-MIT © 2026 Harry Miller — see [LICENSE](LICENSE).
+MIT © 2026 Harry Miller. See [LICENSE](LICENSE).
